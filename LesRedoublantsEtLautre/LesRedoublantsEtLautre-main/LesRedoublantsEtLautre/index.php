@@ -1,5 +1,5 @@
 <?php
-require_once '../back/bdd.php';
+require_once './back/bdd.php';
 
 $resPop = $sqli->query("SELECT * FROM evenement LIMIT 3");
 $populaires = $resPop->fetch_all(MYSQLI_ASSOC);
