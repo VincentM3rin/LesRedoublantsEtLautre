@@ -1,5 +1,5 @@
 <?php
-require_once './back/bdd.php';
+require_once '../back/bdd.php';
 
 $resPop = $sqli->query("SELECT * FROM evenement LIMIT 3");
 $populaires = $resPop->fetch_all(MYSQLI_ASSOC);
@@ -31,8 +31,10 @@ $nouveautes = $resNew->fetch_all(MYSQLI_ASSOC);
             <div class="block">
                 <img class="event" src="<?= htmlspecialchars($event['imgEvenement']) ?>" alt="<?= htmlspecialchars($event['nomEvenement']) ?>">
                 <h1 class="titre"><?= htmlspecialchars($event['nomEvenement']) ?></h1>
-                <button>Information</button>
-                <button>S'inscrire</button>
+                <a href="information.php?id=<?= $event['idEvenement'] ?>">
+                    <button type="button">Information</button>
+                </a>
+                <button type="button">S'inscrire</button>
             </div>
         <?php endforeach; ?>
     </div>
@@ -45,8 +47,10 @@ $nouveautes = $resNew->fetch_all(MYSQLI_ASSOC);
             <div class="block">
                 <img class="event" src="<?= htmlspecialchars($event['imgEvenement']) ?>" alt="<?= htmlspecialchars($event['nomEvenement']) ?>">
                 <h1 class="titre"><?= htmlspecialchars($event['nomEvenement']) ?></h1>
-                <button>Information</button>
-                <button>S'inscrire</button>
+                <a href="information.php?id=<?= $event['idEvenement'] ?>">
+                    <button type="button">Information</button>
+                </a>
+                <button type="button">S'inscrire</button>
                 <?php if ($event['nombrePlaceLimité'] <= 20): ?>
                     <p class="danger"><?= htmlspecialchars($event['nombrePlaceLimité']) ?> places</p>
                 <?php endif; ?>
@@ -62,8 +66,10 @@ $nouveautes = $resNew->fetch_all(MYSQLI_ASSOC);
             <div class="block">
                 <img class="event" src="<?= htmlspecialchars($event['imgEvenement']) ?>" alt="<?= htmlspecialchars($event['nomEvenement']) ?>">
                 <h1 class="titre"><?= htmlspecialchars($event['nomEvenement']) ?></h1>
-                <button>Information</button>
-                <button>S'inscrire</button>
+                <a href="information.php?id=<?= $event['idEvenement'] ?>">
+                    <button type="button">Information</button>
+                </a>
+                <button type="button">S'inscrire</button>
             </div>
         <?php endforeach; ?>
     </div>

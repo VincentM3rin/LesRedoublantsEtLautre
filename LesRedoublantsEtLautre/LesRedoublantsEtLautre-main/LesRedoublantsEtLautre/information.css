@@ -1,0 +1,50 @@
+.info-container {
+    display: block;
+    max-width: 900px;
+    margin: 2rem auto;
+    padding: 2rem;
+    background-color: rgba(137, 43, 226, 0.50);
+    border-color: black;
+    border-width: 2px;
+    border-style: solid;
+    border-radius: 30px;
+    box-sizing: border-box;
+}
+
+.info-titre {
+    text-align: center;
+}
+
+.info-image {
+    display: block;
+    width: 100%;
+    max-width: 700px;
+    height: auto;
+    max-height: 450px;
+    object-fit: contain;
+    border-radius: 8px;
+    margin: 1.5rem auto;
+}
+
+.info-description {
+    line-height: 1.6;
+}
+
+.info-detail {
+    margin: 0.5rem 0;
+}
+
+.info-actions {
+    text-align: center;
+    margin-top: 2rem;
+}
+
+.info-erreur {
+    text-align: center;
+    color: red;
+}
+
+.info-erreur-actions {
+    text-align: center;
+    margin-top: 1rem;
+}
