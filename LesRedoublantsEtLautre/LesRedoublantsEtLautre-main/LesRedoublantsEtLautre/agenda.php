@@ -1,3 +1,25 @@
+<?php
+    session_start();
+    require_once './back/bdd.php';
+
+    $result = $sqli->query("SELECT nomEvenement, dateDebutEvenement, dateFinEvenement, id_Hall FROM evenement");
+    $evenements = $result ? $result->fetch_all(MYSQLI_ASSOC) : [];
+
+    $joursFr = [
+        1 => 'Lundi',
+        2 => 'Mardi',
+        3 => 'Mercredi',
+        4 => 'Jeudi',
+        5 => 'Vendredi',
+        6 => 'Samedi',
+        7 => 'Dimanche'
+    ];
+
+    $hallsMap = [
+        2 => 1,
+        3 => 2
+    ];
+?>
 <!DOCTYPE html>
 <html lang="fr">
 <head>
@@ -8,20 +30,12 @@
     <link rel="stylesheet" href="agenda.css">
 </head>
 
-<?php
-
-require_once '../back/bdd.php';
-
-?>
-
 <body>
 
 <?php 
-
-require("./header.php");
+    require("./header.php");
 ?>
 
-    
     <section class="section">
         <div class="container">
             <h1 class="title">Agenda</h1>
@@ -67,15 +81,36 @@ require("./header.php");
                 <div class="hour-label" style="grid-column: 1; grid-row: 18;">22h</div>
                 <div class="hour-label" style="grid-column: 1; grid-row: 19;">23h</div>
 
-                <article class="notification is-primary event" data-jour="Mardi" data-hall="1">
-                    <p class="title is-size-6">Test 1</p>
-                    <p class="subtitle is-size-7">8:00 - 10:00</p>
-                </article>
+                <?php foreach ($evenements as $event): ?>
+                    <?php
+                        $dateDebut = new DateTime($event['dateDebutEvenement']);
+                        $dateFin = new DateTime($event['dateFinEvenement']);
 
-                <article class="notification is-info event" data-jour="Lundi" data-hall="2">
-                    <p class="title is-size-6">Test 2</p>
-                    <p class="subtitle is-size-7">11:00 - 13:00</p>
-                </article>
+                        $numJour = (int)$dateDebut->format('N');
+                        $idHallBdd = (int)$event['id_Hall'];
+
+                        if ($numJour >= 1 && $numJour <= 5 && isset($hallsMap[$idHallBdd])):
+                            $jourTexte = $joursFr[$numJour];
+                            $hallNumero = $hallsMap[$idHallBdd];
+
+                            if ((int)$dateDebut->format('s') >= 30) {
+                                $dateDebut->modify('+1 minute');
+                            }
+                            if ((int)$dateFin->format('s') >= 30) {
+                                $dateFin->modify('+1 minute');
+                            }
+
+                            $heureDebutStr = $dateDebut->format('G:i');
+                            $heureFinStr = $dateFin->format('G:i');
+                            
+                            $couleurClasse = ($hallNumero === 1) ? 'is-primary' : 'is-info';
+                    ?>
+                        <article class="notification <?= $couleurClasse ?> event" data-jour="<?= htmlspecialchars($jourTexte) ?>" data-hall="<?= $hallNumero ?>">
+                            <p class="title is-size-6"><?= htmlspecialchars($event['nomEvenement']) ?></p>
+                            <p class="subtitle is-size-7"><?= $heureDebutStr ?> - <?= $heureFinStr ?></p>
+                        </article>
+                    <?php endif; ?>
+                <?php endforeach; ?>
             </div>
         </div>
     </section>
