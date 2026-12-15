@@ -53,7 +53,25 @@ if (isset($_POST['btn_inscription'])) {
             
             if ($insert->execute()) {
                 $message = "Inscription réussie ! Vous pouvez maintenant vous connecter.";
-            } else {
+
+                    $stmt = $sqli->prepare("SELECT idUser, nomUser, mdpUser FROM utilisateurs WHERE nomUser = $nom OR emailUtil = $email");
+                    $stmt->bind_param("ss", $identifiant, $identifiant);
+                    $stmt->execute();
+                    $resultat = $stmt->get_result();
+//faire en sorte que inscription redirige vers index.php en demarrant la session
+                    if ($utilisateur = $resultat->fetch_assoc()) {
+                        if (hash('sha256', $mdpHash) === $utilisateur['mdpUser']) {
+                            $_SESSION['idUser'] = $utilisateur['idUser'];
+                            $_SESSION['nomUser'] = $utilisateur['nomUser'];
+                            header("Location: index.php");
+                            exit();
+                        }
+                    }
+
+                $stmt->close();
+            
+            }
+            else {
                 $message = "Erreur lors de l'inscription.";
             }
             $insert->close();
