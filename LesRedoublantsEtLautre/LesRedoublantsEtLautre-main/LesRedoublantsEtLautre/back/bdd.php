@@ -1,9 +1,9 @@
 <?php
 
-$host = "localhost";
-$user = "root";
-$paswd = "";
-$bddname ="hôtel";
+$host = "mysql-projet-hotel.alwaysdata.net";
+$user = "projet-hotel";
+$paswd = "P@ssword*VGB";
+$bddname ="projet-hotel_bdd";
 
 $sqli = new mysqli($host,$user,$paswd, $bddname);
 
