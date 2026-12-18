@@ -25,50 +25,53 @@ $sqli->set_charset("utf8mb4");
 $message = '';
 
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
-    $nomEvenement = trim($_POST['nomEvenement']);
-    $dateDebut = $_POST['dateDebutEvenement'];
-    $dateFin = $_POST['dateFinEvenement'];
-    $description = trim($_POST['descriptioEvenement']);
-    $nbPlaces = (int) $_POST['nombrePlaceLimite'];
-    $idHall = (int) $_POST['id_Hall'];
-    $imgEvenement = null;
-
-    if (isset($_FILES['imgEvenement']) && $_FILES['imgEvenement']['error'] === UPLOAD_ERR_OK) {
-        $uploadDir = './evenement/';
-        if (!is_dir($uploadDir)) {
-            mkdir($uploadDir, 0755, true);
-        }
-
-        $extension = strtolower(pathinfo($_FILES['imgEvenement']['name'], PATHINFO_EXTENSION));
-        $allowedExtensions = ['jpg', 'jpeg', 'png', 'gif', 'webp'];
-
-        if (in_array($extension, $allowedExtensions)) {
-            $newFileName = uniqid('event_', true) . '.' . $extension;
-            $destination = $uploadDir . $newFileName;
-
-            if (move_uploaded_file($_FILES['imgEvenement']['tmp_name'], $destination)) {
-                $imgEvenement = '/evenement/' . $newFileName;
-            }
-        }
-    }
-
-    if (!empty($nomEvenement) && !empty($dateDebut) && !empty($dateFin) && $nbPlaces > 0 && $idHall > 0) {
-        $insert = $sqli->prepare("INSERT INTO evenement (nomEvenement, dateDebutEvenement, dateFinEvenement, descriptioEvenement, `nombrePlaceLimité`, imgEvenement, idUser, id_Hall) VALUES (?, ?, ?, ?, ?, ?, ?, ?)");
-        
-        if ($insert) {
-            $insert->bind_param("ssssisii", $nomEvenement, $dateDebut, $dateFin, $description, $nbPlaces, $imgEvenement, $idUser, $idHall);
-
-            if ($insert->execute()) {
-                $message = "<div class='ok alert-msg'>L'événement a bien été ajouté !</div>";
-            } else {
-                $message = "<div class='danger alert-msg'>Erreur : " . htmlspecialchars($insert->error) . "</div>";
-            }
-            $insert->close();
-        } else {
-            $message = "<div class='danger alert-msg'>Erreur SQL : " . htmlspecialchars($sqli->error) . "</div>";
-        }
+    if (empty($_POST) && empty($_FILES) && isset($_SERVER['CONTENT_LENGTH']) && $_SERVER['CONTENT_LENGTH'] > 0) {
+        $message = "<div class='danger alert-msg'>Le fichier envoyé est trop volumineux.</div>";
     } else {
-        $message = "<div class='moyen alert-msg'>Veuillez remplir tous les champs obligatoires.</div>";
+        $nomEvenement = trim($_POST['nomEvenement'] ?? '');
+        $dateDebut = $_POST['dateDebutEvenement'] ?? '';
+        $dateFin = $_POST['dateFinEvenement'] ?? '';
+        $description = trim($_POST['descriptioEvenement'] ?? '');
+        $nbPlaces = (int) ($_POST['nombrePlaceLimite'] ?? 0);
+        $idHall = (int) ($_POST['id_Hall'] ?? 0);
+        $imgEvenement = null;
+
+        if (isset($_FILES['imgEvenement']) && $_FILES['imgEvenement']['error'] === UPLOAD_ERR_OK) {
+            $uploadDir = './img/evements/';
+            if (!is_dir($uploadDir)) {
+                mkdir($uploadDir, 0755, true);
+            }
+
+            $extension = strtolower(pathinfo($_FILES['imgEvenement']['name'], PATHINFO_EXTENSION));
+            $allowedExtensions = ['jpg', 'jpeg', 'png', 'gif', 'webp'];
+
+            if (in_array($extension, $allowedExtensions)) {
+                $newFileName = uniqid('event_', true) . '.' . $extension;
+                $destination = $uploadDir . $newFileName;
+
+                if (move_uploaded_file($_FILES['imgEvenement']['tmp_name'], $destination)) {
+                    $imgEvenement = '/img/evements/' . $newFileName;
+                }
+            }
+        }
+
+        if (!empty($nomEvenement) && !empty($dateDebut) && !empty($dateFin) && $nbPlaces > 0 && $idHall > 0) {
+            $insert = $sqli->prepare("INSERT INTO evenement (nomEvenement, dateDebutEvenement, dateFinEvenement, descriptioEvenement, `nombrePlaceLimité`, imgEvenement, idUser, id_Hall) VALUES (?, ?, ?, ?, ?, ?, ?, ?)");
+            
+            if ($insert) {
+                $insert->bind_param("ssssisii", $nomEvenement, $dateDebut, $dateFin, $description, $nbPlaces, $imgEvenement, $idUser, $idHall);
+                if ($insert->execute()) {
+                    $message = "<div class='ok alert-msg'>L'événement a bien été ajouté !</div>";
+                } else {
+                    $message = "<div class='danger alert-msg'>Erreur : " . htmlspecialchars($insert->error) . "</div>";
+                }
+                $insert->close();
+            } else {
+                $message = "<div class='danger alert-msg'>Erreur SQL : " . htmlspecialchars($sqli->error) . "</div>";
+            }
+        } else {
+            $message = "<div class='moyen alert-msg'>Veuillez remplir tous les champs obligatoires.</div>";
+        }
     }
 }
 ?>
@@ -77,7 +80,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Ajouter un évènement</title>
+    <title>Ajouter un événement</title>
     <link rel="stylesheet" href="index.css">
 </head>
 <body>
@@ -97,23 +100,23 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     <br><br><br><br><br>
 
     <div class="block admin-box">
-        <h1 class="titre">Ajouter un évènement</h1>
+        <h1 class="titre">Ajouter un événement</h1>
 
         <?= $message ?>
 
         <form action="admin.php" method="POST" enctype="multipart/form-data">
             <div class="form-group">
-                <label for="nomEvenement">Nom de l'évènement :</label>
+                <label for="nomEvenement">Nom de l'événement :</label>
                 <input type="text" id="nomEvenement" name="nomEvenement" required>
             </div>
 
             <div class="form-group">
-                <label for="dateDebutEvenement">Début évènement:</label>
+                <label for="dateDebutEvenement">Début événement:</label>
                 <input type="datetime-local" id="dateDebutEvenement" name="dateDebutEvenement" required>
             </div>
 
             <div class="form-group">
-                <label for="dateFinEvenement">Fin évènement:</label>
+                <label for="dateFinEvenement">Fin événement:</label>
                 <input type="datetime-local" id="dateFinEvenement" name="dateFinEvenement" required>
             </div>
 
@@ -131,7 +134,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             </div>
 
             <div class="form-group">
-                <label for="imgEvenement">Image de l'évènement:</label>
+                <label for="imgEvenement">Image de l'événement:</label>
                 <input type="file" id="imgEvenement" name="imgEvenement" accept="image/*">
             </div>
 
