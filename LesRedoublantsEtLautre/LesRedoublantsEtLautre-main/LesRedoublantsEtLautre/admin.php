@@ -31,10 +31,29 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     $description = trim($_POST['descriptioEvenement']);
     $nbPlaces = (int) $_POST['nombrePlaceLimite'];
     $idHall = (int) $_POST['id_Hall'];
-    $imgEvenement = !empty(trim($_POST['imgEvenement'])) ? trim($_POST['imgEvenement']) : null;
+    $imgEvenement = null;
+
+    if (isset($_FILES['imgEvenement']) && $_FILES['imgEvenement']['error'] === UPLOAD_ERR_OK) {
+        $uploadDir = './evenement/';
+        if (!is_dir($uploadDir)) {
+            mkdir($uploadDir, 0755, true);
+        }
+
+        $extension = strtolower(pathinfo($_FILES['imgEvenement']['name'], PATHINFO_EXTENSION));
+        $allowedExtensions = ['jpg', 'jpeg', 'png', 'gif', 'webp'];
+
+        if (in_array($extension, $allowedExtensions)) {
+            $newFileName = uniqid('event_', true) . '.' . $extension;
+            $destination = $uploadDir . $newFileName;
+
+            if (move_uploaded_file($_FILES['imgEvenement']['tmp_name'], $destination)) {
+                $imgEvenement = '/evenement/' . $newFileName;
+            }
+        }
+    }
 
     if (!empty($nomEvenement) && !empty($dateDebut) && !empty($dateFin) && $nbPlaces > 0 && $idHall > 0) {
-        $insert = $sqli->prepare("INSERT INTO evenements (nomEvenement, dateDebutEvenement, dateFinEvenement, descriptioEvenement, `nombrePlaceLimité`, imgEvenement, idUser, id_Hall) VALUES (?, ?, ?, ?, ?, ?, ?, ?)");
+        $insert = $sqli->prepare("INSERT INTO evenement (nomEvenement, dateDebutEvenement, dateFinEvenement, descriptioEvenement, `nombrePlaceLimité`, imgEvenement, idUser, id_Hall) VALUES (?, ?, ?, ?, ?, ?, ?, ?)");
         
         if ($insert) {
             $insert->bind_param("ssssisii", $nomEvenement, $dateDebut, $dateFin, $description, $nbPlaces, $imgEvenement, $idUser, $idHall);
@@ -82,33 +101,43 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
         <?= $message ?>
 
-        <form action="admin.php" method="POST">
+        <form action="admin.php" method="POST" enctype="multipart/form-data">
             <div class="form-group">
                 <label for="nomEvenement">Nom de l'évènement :</label>
+                <input type="text" id="nomEvenement" name="nomEvenement" required>
             </div>
 
             <div class="form-group">
                 <label for="dateDebutEvenement">Début évènement:</label>
+                <input type="datetime-local" id="dateDebutEvenement" name="dateDebutEvenement" required>
             </div>
 
             <div class="form-group">
                 <label for="dateFinEvenement">Fin évènement:</label>
+                <input type="datetime-local" id="dateFinEvenement" name="dateFinEvenement" required>
             </div>
 
             <div class="form-group">
                 <label for="nombrePlaceLimite">Nombre de places maximums :</label>
+                <input type="number" id="nombrePlaceLimite" name="nombrePlaceLimite" min="1" required>
             </div>
 
             <div class="form-group">
                 <label for="id_Hall">Le hall :</label>
+                <select id="id_Hall" name="id_Hall" required>
+                    <option value="2">Ganon</option>
+                    <option value="3">Joh</option>
+                </select>
             </div>
 
             <div class="form-group">
                 <label for="imgEvenement">Image de l'évènement:</label>
+                <input type="file" id="imgEvenement" name="imgEvenement" accept="image/*">
             </div>
 
             <div class="form-group">
                 <label for="descriptioEvenement">Description :</label>
+                <textarea id="descriptioEvenement" name="descriptioEvenement" rows="4"></textarea>
             </div>
 
             <button type="submit">Publier l'événement</button>
